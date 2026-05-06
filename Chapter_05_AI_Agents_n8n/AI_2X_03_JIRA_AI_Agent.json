@@ -1,0 +1,169 @@
+{
+  "name": "AI_2X_03_JIRA_AI_Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -816,
+        -208
+      ],
+      "id": "a4619d18-03dc-4e3c-b06a-e684b5131357",
+      "name": "When chat message received",
+      "webhookId": "7a96221a-e4c0-475f-8c3f-91dcef2dee4f"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        16
+      ],
+      "id": "09a8cc79-be22-4c49-8531-93912eedfd9d",
+      "name": "LLM Brain",
+      "credentials": {
+        "groqApi": {
+          "id": "VFQbVqtM8ZvrVlzZ",
+          "name": "Groq n8n account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful assistant. Use the tool to create the bugs."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -352,
+        -256
+      ],
+      "id": "60598b08-e9d9-42da-b4d0-05625919adda",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -432,
+        32
+      ],
+      "id": "08b8afde-d0c6-412a-ab06-6c46b1a90285",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "project": {
+          "__rl": true,
+          "value": "10001",
+          "mode": "list",
+          "cachedResultName": "QA Testing"
+        },
+        "issueType": {
+          "__rl": true,
+          "value": "10011",
+          "mode": "list",
+          "cachedResultName": "Bug"
+        },
+        "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}",
+        "additionalFields": {
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.jiraTool",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        0
+      ],
+      "id": "006954d8-069d-432e-90d7-407f5482a746",
+      "name": "Create an issue in Jira Software",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "RXfXNBzAdtjGmQ5W",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM Brain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an issue in Jira Software": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "738aebf8-dc2d-4773-a533-88bc3a919d0f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "21a34dce4f2405c31999ec9c13321c48d1ef3114e76c7df24aff45efb73cf155"
+  },
+  "id": "NEgi67iCDhonj9UJ",
+  "tags": [
+    {
+      "updatedAt": "2026-04-16T12:37:13.340Z",
+      "createdAt": "2026-04-16T12:37:13.340Z",
+      "id": "6s1nOWKeGVF7QoHN",
+      "name": "surajkumarai2x"
+    }
+  ]
+}

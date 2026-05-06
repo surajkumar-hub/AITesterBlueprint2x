@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG System: VWO Login Dashboard PRD</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(229, 231, 235, 0.5);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .chunk-card { transition: all 0.2s ease-in-out; }
+        .chunk-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .mermaid { margin-bottom: 0 !important; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.4.0/dist/mermaid.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
+    
+    <nav class="bg-indigo-600 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-brain text-2xl text-indigo-200"></i>
+                <h1 class="font-bold text-xl tracking-tight">RAG Explorer <span class="text-indigo-200 text-sm font-normal ml-2">VWO PRD Edition</span></h1>
+            </div>
+            <div class="flex items-center gap-4 text-sm font-medium">
+                <span class="bg-indigo-800 px-3 py-1 rounded-full border border-indigo-500"><i class="fa-solid fa-database mr-2"></i>ChromaDB Local</span>
+                <span class="bg-indigo-800 px-3 py-1 rounded-full border border-indigo-500"><i class="fa-solid fa-microchip mr-2"></i>Nomic Embed</span>
+                <span class="bg-indigo-800 px-3 py-1 rounded-full border border-indigo-500"><i class="fa-solid fa-bolt mr-2"></i>Groq Llama-3.2-1B</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- DB Status -->
+            <div class="glass-panel rounded-xl p-6 lg:col-span-1 border-t-4 border-t-indigo-500">
+                <h2 class="text-lg font-bold mb-4 flex items-center"><i class="fa-solid fa-server text-indigo-500 mr-2"></i>Database Status</h2>
+                <div id="db-status-container" class="space-y-4">
+                    <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                        <span class="text-slate-500 text-sm">Collection</span>
+                        <span id="stat-collection" class="font-medium text-sm">vwo_prd_documents</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                        <span class="text-slate-500 text-sm">Total Chunks</span>
+                        <span id="stat-chunks" class="font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded">0</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                        <span class="text-slate-500 text-sm">Total Pages Processed</span>
+                        <span id="stat-pages" class="font-medium">0</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2">
+                        <span class="text-slate-500 text-sm">Status</span>
+                        <span id="stat-health" class="flex items-center text-amber-500 text-sm font-medium">Checking...</span>
+                    </div>
+                </div>
+                
+                <button id="btn-ingest" onclick="ingestData()" class="mt-6 w-full bg-slate-800 hover:bg-slate-700 text-white font-medium py-2 px-4 rounded-lg transition flex items-center justify-center">
+                    <i class="fa-solid fa-file-import mr-2"></i> Re-Ingest Data
+                </button>
+            </div>
+
+            <!-- Query Interface -->
+            <div class="glass-panel rounded-xl p-6 lg:col-span-2 border-t-4 border-t-emerald-500 flex flex-col">
+                <h2 class="text-lg font-bold mb-4 flex items-center"><i class="fa-solid fa-comment-dots text-emerald-500 mr-2"></i>Ask the PRD</h2>
+                
+                <div class="relative flex-grow flex flex-col">
+                    <div class="relative mb-4">
+                        <input type="text" id="query-input" placeholder="e.g., What are the requirements for the login page?" 
+                            class="w-full pl-4 pr-12 py-4 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-lg shadow-inner bg-slate-50"
+                            onkeypress="if(event.key === 'Enter') executeQuery()">
+                        <button onclick="executeQuery()" id="btn-query" class="absolute right-2 top-2 bottom-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg px-4 flex items-center justify-center">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    
+                    <div id="result-container" class="flex-grow bg-white border border-slate-200 rounded-xl p-6 hidden">
+                        <div class="flex items-center gap-3 mb-4 border-b border-slate-100 pb-4">
+                            <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Answer generated by Groq (Llama 3.2 1B)</h3>
+                        </div>
+                        <div id="answer-text" class="prose prose-slate max-w-none text-slate-600"></div>
+                        <div id="query-loader" class="hidden flex items-center justify-center py-8">
+                            <i class="fa-solid fa-circle-notch fa-spin text-emerald-500 text-3xl"></i>
+                            <span class="ml-3 text-slate-500 font-medium animate-pulse">Running RAG Pipeline...</span>
+                        </div>
+                    </div>
+                    
+                    <div id="result-placeholder" class="flex-grow border-2 border-dashed border-slate-200 rounded-xl p-6 flex flex-col items-center justify-center text-slate-400">
+                        <i class="fa-solid fa-magnifying-glass text-4xl mb-3 opacity-50"></i>
+                        <p>Ask a question to see the RAG magic in action</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diagram -->
+        <div class="glass-panel rounded-xl p-6 border-t-4 border-t-blue-500">
+            <h2 class="text-lg font-bold mb-4 flex items-center"><i class="fa-solid fa-diagram-project text-blue-500 mr-2"></i>RAG Pipeline Execution</h2>
+            <div id="pipeline-diagram-container" class="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-center min-h-[250px] overflow-hidden">
+                <div id="diagram-placeholder" class="text-slate-400 text-center">
+                    <i class="fa-solid fa-sitemap text-3xl mb-2 opacity-50"></i>
+                    <p>Diagram will generate after a query</p>
+                </div>
+                <div id="mermaid-container" class="w-full hidden text-center"></div>
+            </div>
+        </div>
+
+        <!-- Data Explorer Tabs -->
+        <div class="glass-panel rounded-xl border-t-4 border-t-purple-500 overflow-hidden">
+            <div class="border-b border-slate-200 bg-slate-50/50 p-4 pb-0 flex gap-1">
+                <button onclick="switchTab('retrieved')" id="tab-retrieved" class="px-6 py-3 font-medium text-sm rounded-t-lg bg-white border-t border-l border-r border-slate-200 text-purple-600 mb-[-1px] flex items-center shadow-sm">
+                    <i class="fa-solid fa-crosshairs mr-2"></i> Retrieved Context
+                </button>
+                <button onclick="switchTab('database')" id="tab-database" class="px-6 py-3 font-medium text-sm rounded-t-lg hover:bg-slate-100 text-slate-500 border border-transparent mb-[-1px] flex items-center">
+                    <i class="fa-solid fa-database mr-2"></i> All DB Chunks
+                </button>
+            </div>
+            
+            <div class="p-6 bg-white min-h-[400px]">
+                <div id="content-retrieved" class="space-y-4">
+                    <div id="retrieved-placeholder" class="py-12 text-center text-slate-400">
+                        <i class="fa-solid fa-inbox text-4xl mb-3 opacity-30"></i>
+                        <p>No query executed yet.</p>
+                    </div>
+                    <div id="retrieved-list" class="grid grid-cols-1 gap-4 hidden"></div>
+                </div>
+
+                <div id="content-database" class="space-y-4 hidden">
+                    <div class="flex justify-between items-center mb-4">
+                        <p class="text-sm text-slate-500">Showing chunks currently stored in ChromaDB</p>
+                        <button onclick="loadAllChunks()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded border">
+                            <i class="fa-solid fa-arrows-rotate mr-1"></i> Refresh List
+                        </button>
+                    </div>
+                    <div id="all-chunks-loader" class="hidden py-8 text-center">
+                        <i class="fa-solid fa-circle-notch fa-spin text-purple-500 text-2xl"></i>
+                    </div>
+                    <div id="all-chunks-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[600px] overflow-y-auto pr-2 pb-2"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'base' });
+
+        document.addEventListener('DOMContentLoaded', () => fetchStats());
+
+        function switchTab(tabId) {
+            document.getElementById('tab-retrieved').className = "px-6 py-3 font-medium text-sm rounded-t-lg hover:bg-slate-100 text-slate-500 border border-transparent mb-[-1px] flex items-center";
+            document.getElementById('tab-database').className = "px-6 py-3 font-medium text-sm rounded-t-lg hover:bg-slate-100 text-slate-500 border border-transparent mb-[-1px] flex items-center";
+            document.getElementById('content-retrieved').classList.add('hidden');
+            document.getElementById('content-database').classList.add('hidden');
+
+            document.getElementById(`tab-${tabId}`).className = "px-6 py-3 font-medium text-sm rounded-t-lg bg-white border-t border-l border-r border-slate-200 text-purple-600 mb-[-1px] flex items-center shadow-sm";
+            document.getElementById(`content-${tabId}`).classList.remove('hidden');
+
+            if (tabId === 'database' && document.getElementById('all-chunks-list').children.length === 0) loadAllChunks();
+        }
+
+        async function fetchStats() {
+            try {
+                const res = await fetch('/api/database');
+                const data = await res.json();
+                const healthEl = document.getElementById('stat-health');
+                if (data.status === 'success') {
+                    document.getElementById('stat-chunks').textContent = data.total_chunks;
+                    document.getElementById('stat-pages').textContent = data.total_pages || 0;
+                    healthEl.innerHTML = '<i class="fa-solid fa-check-circle text-emerald-500 mr-1"></i> <span class="text-emerald-600">Online & Ready</span>';
+                } else if (data.status === 'empty') {
+                    document.getElementById('stat-chunks').textContent = '0';
+                    healthEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1"></i> <span class="text-amber-600">DB Empty</span>';
+                }
+            } catch (err) {
+                document.getElementById('stat-health').innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-500 mr-1"></i> <span class="text-rose-600">Offline</span>';
+            }
+        }
+
+        async function ingestData() {
+            const btn = document.getElementById('btn-ingest');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Processing...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/ingest', { method: 'POST' });
+                const data = await res.json();
+                if(data.status === 'success') alert(`Ingested ${data.chunk_count} chunks`);
+                else alert(`Error: ${data.message}`);
+                fetchStats();
+                if(!document.getElementById('content-database').classList.contains('hidden')) loadAllChunks();
+            } catch (err) {
+                alert("Failed to connect");
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        async function executeQuery() {
+            const input = document.getElementById('query-input');
+            const question = input.value.trim();
+            if (!question) return;
+
+            const btn = document.getElementById('btn-query');
+            input.disabled = true; btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
+            
+            document.getElementById('result-placeholder').classList.add('hidden');
+            document.getElementById('result-container').classList.remove('hidden');
+            document.getElementById('answer-text').classList.add('hidden');
+            document.getElementById('query-loader').classList.remove('hidden');
+
+            try {
+                const res = await fetch('/api/query', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: question, n_results: 3 })
+                });
+                
+                const data = await res.json();
+                document.getElementById('query-loader').classList.add('hidden');
+                document.getElementById('answer-text').classList.remove('hidden');
+                
+                if (data.status === 'success') {
+                    const formattedAnswer = data.answer.replace(/\n\n/g, '</p><p class="mb-2">').replace(/\n/g, '<br>');
+                    document.getElementById('answer-text').innerHTML = `<p class="mb-2">${formattedAnswer}</p>`;
+                    renderDiagram(data.pipeline);
+                    renderRetrievedChunks(data.retrieved_chunks);
+                    switchTab('retrieved');
+                } else {
+                    document.getElementById('answer-text').innerHTML = `<p class="text-rose-500">Error: ${data.message}</p>`;
+                }
+            } catch (err) {
+                document.getElementById('query-loader').classList.add('hidden');
+                document.getElementById('answer-text').classList.remove('hidden');
+                document.getElementById('answer-text').innerHTML = `<p class="text-rose-500">Failed to connect to backend.</p>`;
+            } finally {
+                input.disabled = false; btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i>';
+            }
+        }
+
+        function renderDiagram(pipeline) {
+            document.getElementById('diagram-placeholder').classList.add('hidden');
+            const container = document.getElementById('mermaid-container');
+            container.classList.remove('hidden');
+            
+            const graphDef = `
+            graph LR
+                User([User]) -->|"Query"| Embed[Nomic Embed]
+                Embed -->|Vector| Chroma[(ChromaDB)]
+                Chroma -->|Top ${pipeline.chunks_retrieved}| Context[Context]
+                Context -->|Context + Query| LLM{Groq Llama 3.2}
+                LLM -->|Text| Final([Answer])
+            `;
+            
+            container.innerHTML = `<div class="mermaid">${graphDef}</div>`;
+            mermaid.init(undefined, document.querySelectorAll('.mermaid'));
+        }
+
+        function renderRetrievedChunks(chunks) {
+            const placeholder = document.getElementById('retrieved-placeholder');
+            const list = document.getElementById('retrieved-list');
+            placeholder.classList.add('hidden');
+            list.classList.remove('hidden');
+            list.innerHTML = '';
+            
+            if (!chunks || chunks.length === 0) {
+                list.innerHTML = `<div class="p-6 bg-amber-50 text-amber-800 rounded-lg">No context chunks retrieved.</div>`;
+                return;
+            }
+            
+            chunks.forEach((chunk, index) => {
+                const card = document.createElement('div');
+                card.className = "chunk-card bg-white border border-slate-200 rounded-xl p-5";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="bg-purple-100 text-purple-800 text-xs font-bold px-2 py-1 rounded">Rank #${index + 1} | Page ${chunk.metadata.page}</span>
+                        <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2 py-1 rounded">${(chunk.relevance_score * 100).toFixed(1)}% Match</span>
+                    </div>
+                    <div class="text-slate-700 text-sm bg-slate-50 p-4 rounded-lg border font-mono whitespace-pre-wrap">${chunk.text}</div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        async function loadAllChunks() {
+            const list = document.getElementById('all-chunks-list');
+            const loader = document.getElementById('all-chunks-loader');
+            list.innerHTML = ''; loader.classList.remove('hidden');
+            
+            try {
+                const res = await fetch('/api/chunks');
+                const data = await res.json();
+                loader.classList.add('hidden');
+                
+                if (data.status === 'success') {
+                    if (data.chunks.length === 0) {
+                        list.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 border-2 dashed rounded">Database is empty.</div>`;
+                        return;
+                    }
+                    data.chunks.forEach(chunk => {
+                        const card = document.createElement('div');
+                        card.className = "bg-white border border-slate-200 rounded-xl p-4";
+                        card.innerHTML = `
+                            <div class="flex justify-between mb-2 pb-2 border-b"><span class="bg-slate-100 text-slate-600 text-xs font-bold px-2 py-1 rounded">Pg ${chunk.metadata.page}</span><span class="text-xs text-slate-400">Chunk ${chunk.metadata.chunk_index}</span></div>
+                            <div class="text-slate-600 text-xs bg-slate-50 p-3 rounded h-32 overflow-y-auto font-mono whitespace-pre-wrap">${chunk.text}</div>
+                        `;
+                        list.appendChild(card);
+                    });
+                }
+            } catch (err) {
+                loader.classList.add('hidden');
+                list.innerHTML = `<div class="col-span-full p-4 bg-rose-50 text-rose-600 rounded-lg">Failed to load chunks.</div>`;
+            }
+        }
+    </script>
+</body>
+</html>

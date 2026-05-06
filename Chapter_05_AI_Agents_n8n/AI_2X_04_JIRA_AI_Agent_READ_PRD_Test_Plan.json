@@ -1,0 +1,169 @@
+{
+  "name": "AI_2X_04_JIRA_AI_Agent_READ_PRD_Test_Plan",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -592,
+        -272
+      ],
+      "id": "40aab716-b5a6-4d48-a2f4-1177e1757b50",
+      "name": "When chat message received",
+      "webhookId": "188042e1-230f-479f-b3d6-be8532fdea5b"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        0
+      ],
+      "id": "53278dcf-6e3d-4ffd-938c-027ccd816f4c",
+      "name": "LLM Brain",
+      "credentials": {
+        "groqApi": {
+          "id": "VFQbVqtM8ZvrVlzZ",
+          "name": "Groq n8n account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "User will give you a ticket ID. You need to read that ID from the Jira tool and based on the Jira ID, you need to create a test plan"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -256,
+        -288
+      ],
+      "id": "5c2d15ca-ac5c-4b6f-b301-bb79950f6803",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "content": "# Objective \nRead a Jira ticket or a story or   a bug and create a test plan based on that\n",
+        "height": 128,
+        "width": 208
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -912,
+        -224
+      ],
+      "typeVersion": 1,
+      "id": "10b80a14-dc7b-4fc5-b646-ca8d16b1bd2e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "issueKey": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Issue_Key', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.jiraTool",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -16
+      ],
+      "id": "c5322a55-d49e-45ee-9040-b1d380614cbd",
+      "name": "Read a ticket",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "RXfXNBzAdtjGmQ5W",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -256,
+        16
+      ],
+      "id": "da01ea23-dda3-4d49-9c3d-273dec560b1e",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM Brain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read a ticket": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "19e67339-8496-466c-86aa-65ca562df5bc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "21a34dce4f2405c31999ec9c13321c48d1ef3114e76c7df24aff45efb73cf155"
+  },
+  "id": "jjLDtTSFanNHFHaD",
+  "tags": [
+    {
+      "updatedAt": "2026-04-16T12:37:13.340Z",
+      "createdAt": "2026-04-16T12:37:13.340Z",
+      "id": "6s1nOWKeGVF7QoHN",
+      "name": "surajkumarai2x"
+    }
+  ]
+}

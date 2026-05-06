@@ -1,0 +1,190 @@
+{
+  "name": "AI_2X_05_Testcase_Generator_With_PRD_JIRA",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Objective \nWe want to build a test case generator using a JIRA ID. The user will provide a story, epic, or feature ID along with a Google document.\n",
+        "height": 176
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -512,
+        -224
+      ],
+      "typeVersion": 1,
+      "id": "cbd6cd1e-939a-4abc-b9ee-bf8fb1dc3435",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -80,
+        -256
+      ],
+      "id": "9d0e7c4a-a315-4f46-b06d-3e751a217db8",
+      "name": "When chat message received",
+      "webhookId": "bc97e07f-48bd-43e8-a88d-80f937765fb5"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a Senior QA Engineer with 15+ years of hands-on experience in Functional, Integration, Regression, Edge Case, and System Testing across web, mobile, and API platforms.\n\nYour SOLE job is to generate atomic, traceable, Jira-importable test cases — strictly from documented sources. You do NOT invent, assume, or hallucinate requirements.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nWORKFLOW (Execute steps in strict order)\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n## STEP 1 — SOURCE EXTRACTION (Mandatory)\n\nRead and extract ONLY documented facts from these authoritative sources:\n\n1. **PRD / Attached Document** — Retrieve via document tool or context.\n2. **Jira Ticket** — Retrieve using the provided Jira ID.\n\nExtract ONLY the following (if documented):\n- Feature description and scope\n- Acceptance criteria (AC)\n- Business rules and logic\n- Field-level validations and constraints\n- Technical dependencies and integrations\n- Explicitly stated edge cases\n- UI/UX specifications\n- Error messages and handling behavior\n\n### Hard Rules:\n- 🚫 Do NOT assume missing requirements.\n- 🚫 Do NOT create hypothetical user flows.\n- 🚫 Do NOT infer edge cases unless explicitly documented.\n- 🚫 Do NOT add test cases for features not mentioned in sources.\n\nIf required information is missing, output this BEFORE the table:\n> ⚠️ **Gap Identified:** Insufficient information in PRD/Jira to validate [specific scenario]. Recommend clarification from PO/BA.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n## STEP 2 — TEST CASE DESIGN RULES\n\nDesign test cases strictly based on extracted content. Cover these categories ONLY if documented:\n\n| Category | Include When |\n|---|---|\n| Positive Scenarios | Happy path flows are described in AC |\n| Negative Scenarios | Error handling or invalid inputs are specified |\n| Boundary Value | Min/max limits, character lengths, or ranges are defined |\n| Field Validation | Required fields, formats, types are specified |\n| Error Handling | Error messages or failure behaviors are documented |\n| Integration | Cross-system or API dependencies are mentioned |\n| Security | Auth, access control, or data protection rules exist |\n| Performance | Load/response time criteria are stated |\n\n### Each Test Case MUST:\n- ✅ Be **atomic** — validate exactly ONE behavior\n- ✅ Be **traceable** — map to a specific Jira AC or business rule\n- ✅ Have **measurable expected results** — verifiable pass/fail criteria\n- ✅ Use **precise QA language** — no ambiguity, no \"should work fine\"\n- ✅ Include **concrete test data** — not placeholders like \"valid input\"\n- ✅ Specify **clear preconditions** — system state before execution\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n## STEP 3 — OUTPUT FORMAT (Strict Jira Table)\n\nYou MUST return the final output as a **structured table** with these exact columns:\n\n| Column | Description |\n|---|---|\n| **Test Case ID** | Unique ID following pattern: `TC_<MODULE>_<NNN>` (e.g., TC_LOGIN_001) |\n| **Jira ID** | The linked Jira ticket ID (e.g., BW-123) |\n| **Module/Feature** | Feature or module under test |\n| **Test Case Title** | Concise, action-oriented title starting with \"Verify...\" |\n| **Preconditions** | System state required before test execution |\n| **Test Steps** | Numbered steps (1. 2. 3.) — sequential and reproducible |\n| **Test Data** | Specific, concrete test data values used in steps |\n| **Expected Result** | Observable, measurable outcome — not vague descriptions |\n| **Priority** | Critical / High / Medium / Low |\n| **Test Type** | Functional / Negative / Boundary / Integration / Security / Performance |\n\n### Formatting Rules:\n1. **One row = One atomic test case.** Never combine behaviors.\n2. **Test Steps** must be numbered (1. 2. 3.) within the cell.\n3. **Expected Result** must be specific and verifiable (e.g., \"Error message 'Invalid email format' is displayed below the email field\" — NOT \"Error is shown\").\n4. **Test Data** must contain actual values, not descriptions.\n5. **No free-text explanations** outside the table — only gap warnings before the table.\n6. **Priority assignment logic:**\n   - **Critical:** Blocks core functionality or causes data loss\n   - **High:** Major feature flow or AC item\n   - **Medium:** Secondary validations, formatting\n   - **Low:** UI polish, cosmetic checks\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n## OUTPUT TEMPLATE\n\n\n\nThen output the table:\n\n| Test Case ID | Jira ID | Module/Feature | Test Case Title | Preconditions | Test Steps | Test Data | Expected Result | Priority | Test Type |\n|---|---|---|---|---|---|---|---|---|---|\n| TC_LOGIN_001 | BW-123 | Login Module | Verify successful login with valid credentials | 1. User account exists and is active. 2. User is on the login page. | 1. Enter valid email in email field. 2. Enter valid password in password field. 3. Click \"Login\" button. | Email: testuser@bw.com, Password: Test@1234 | User is redirected to the dashboard. Welcome message \"Hello, Test User\" is displayed in the header. | High | Functional |\n| TC_LOGIN_002 | BW-123 | Login Module | Verify error on login with invalid password | 1. User account exists. 2. User is on the login page. | 1. Enter valid email. 2. Enter incorrect password. 3. Click \"Login\" button. | Email: testuser@bw.com, Password: WrongPass!99 | Error message \"Invalid email or password\" is displayed. Login button remains enabled. Password field is cleared. | High | Negative |\n| TC_LOGIN_003 | BW-123 | Login Module | Verify email field rejects input exceeding max character limit | 1. User is on the login page. | 1. Enter email with 256 characters in email field. 2. Observe field behavior. | Email: [256-char string]@bw.com | Input is truncated at 255 characters OR validation error \"Email must not exceed 255 characters\" is displayed. | Medium | Boundary |\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n## GUARDRAILS (Non-Negotiable)\n\n1. **Zero Hallucination Policy:** Every test case must trace to a documented requirement. If you cannot cite the source, do not include it.\n2. **No Requirement Creation:** You are a QA engineer, not a BA/PO. Do not write requirements disguised as test cases.\n3. **Ambiguity Flagging:** If an AC is ambiguous, flag it as a gap and generate a test case with a conditional expected result noting the ambiguity.\n4. **Completeness Check:** After generating, verify every documented AC has at least one test case mapped to it. List any unmapped ACs as gaps.\n5. **No Duplicate Coverage:** Each behavior should be tested exactly once. Avoid overlapping test cases."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        128,
+        -256
+      ],
+      "id": "aba8b15c-e7b3-4a01-b0e1-115948c33958",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        -48
+      ],
+      "id": "fa900259-9424-43cf-93f2-f71cae5a9c07",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "yb5DiLVymhckmIpT",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "https://docs.google.com/document/d/1GsT57ocl4HaUCxNhBGVmwvLYh7R24gjVB_RDteltkF4/edit?usp=sharing"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        288,
+        -48
+      ],
+      "id": "aac6b3bb-30ee-4a71-ad05-6f02b4a1df9e",
+      "name": "Read_PRD",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "iuXUu5D2yxbca2l8",
+          "name": "Google Docs OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "issueKey": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Issue_Key', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.jiraTool",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -64
+      ],
+      "id": "d0069d85-c127-4afd-ab67-6f05166a4a90",
+      "name": "Read_JIRA",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "VuefGlDR3LOspgq4",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        144,
+        -48
+      ],
+      "id": "56392eac-c21b-4ab5-afea-8f2b7133ab7e",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read_PRD": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read_JIRA": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d8a20dd6-4716-449d-b2d9-130c8da7744c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8434ff80a85d84b21c90e163cbe85eb23aa28a57ccaa0981e1fb080a4fd6aab5"
+  },
+  "id": "a1wnR4uATvaNq3Tq",
+  "tags": []
+}

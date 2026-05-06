@@ -1,0 +1,37 @@
+The Story of Promod - The Testing Academy
+
+Chapter 1: The Beginning
+
+Promod Deshpande started his journey in software testing over 15 years ago. Fresh out of engineering college, he joined a small IT company in Pune, India, where he was assigned to the QA team. While many of his peers dreamed of becoming developers, Promod found something deeply satisfying about breaking software — finding the bugs that others missed, ensuring quality before products reached real users. He realized that testing was not just about clicking buttons; it was about thinking critically, understanding systems deeply, and protecting end users from defective software.
+
+Chapter 2: The Realization
+
+After working in various companies and gaining experience across manual testing, automation testing, API testing, and performance testing, Promod noticed a recurring problem in the industry. Most testers lacked structured learning resources. The training available was either too theoretical, too expensive, or completely disconnected from real-world projects. Junior testers struggled to understand frameworks like Selenium, TestNG, and Cucumber. Senior testers found it hard to transition into automation or learn new tools like Playwright and Cypress. Promod felt a deep urge to bridge this gap.
+
+Chapter 3: Birth of The Testing Academy
+
+In 2018, Promod founded The Testing Academy — an online learning platform dedicated to software testing and quality assurance. The mission was simple yet powerful: make world-class testing education accessible to everyone, regardless of their background or budget. He started by creating free YouTube tutorials on Selenium WebDriver with Java. His teaching style was unique — he explained complex concepts in the simplest possible way, using real-world analogies and hands-on projects. The response was overwhelming. Within months, thousands of testers from around the world were following his content.
+
+Chapter 4: Building the Community
+
+The Testing Academy grew beyond just video tutorials. Promod built a vibrant community of testers on platforms like LinkedIn, Discord, and Telegram. He organized live coding sessions, weekly Q&A calls, and mock interview preparations. Students who joined his courses didn't just learn tools — they learned how to think like a tester. The curriculum covered everything from basic manual testing concepts to advanced automation frameworks, CI/CD pipelines with Jenkins and GitHub Actions, Docker for test environments, and even AI-powered testing approaches.
+
+Chapter 5: SDET and Beyond
+
+Recognizing the industry shift towards Software Development Engineers in Test (SDET), Promod introduced specialized courses focused on the SDET role. These courses taught programming fundamentals in Java and Python, test framework design patterns like Page Object Model and Factory Pattern, API testing with REST Assured and Postman, database testing with SQL, and cloud-based testing infrastructure. He also launched the SDET.live platform — a comprehensive hub where learners could access curated learning paths, practice on real projects, and track their progress through structured roadmaps.
+
+Chapter 6: Embracing AI in Testing
+
+As artificial intelligence began transforming the tech industry, Promod was among the first testing educators to embrace AI. He created content on how testers could leverage Large Language Models (LLMs) for test case generation, use AI agents for automated test planning, implement Retrieval-Augmented Generation (RAG) for testing documentation, and build intelligent test automation frameworks using tools like LangChain and LangFlow. His AI Tester Blueprint course became one of the most popular programs, helping testers future-proof their careers in an AI-driven world.
+
+Chapter 7: The Philosophy
+
+At the core of The Testing Academy lies a simple philosophy: Testing is not just a job — it is a craft. Promod believes that every tester has the potential to become exceptional, provided they have the right guidance and resources. He often says, "Don't just test the software, understand it. Don't just find bugs, prevent them. Don't just follow test cases, create strategies." This philosophy resonates with his students, many of whom have gone on to land roles at top tech companies like Google, Microsoft, Amazon, and Flipkart.
+
+Chapter 8: Impact and Legacy
+
+Today, The Testing Academy has impacted over 500,000 learners worldwide. From Pune to San Francisco, from Bangalore to London, testers credit Promod and his academy for transforming their careers. The academy has produced thousands of successful SDETs, QA leads, and test architects. What started as a one-person mission to democratize testing education has grown into a global movement. Promod continues to innovate, constantly updating his courses to reflect the latest industry trends, and he remains committed to his original vision — empowering testers to build better software for a better world.
+
+Chapter 9: The Future
+
+Looking ahead, Promod envisions The Testing Academy as the definitive global resource for testing education. Plans include launching certification programs recognized by the industry, building an AI-powered learning assistant that personalizes study plans for each student, creating a testing lab where learners can practice on real enterprise applications, establishing partnerships with companies for direct placement programs, and expanding content into emerging areas like quantum computing testing, blockchain testing, and IoT testing. The journey of Promod and The Testing Academy is a testament to the power of passion, persistence, and the belief that education can change lives.
